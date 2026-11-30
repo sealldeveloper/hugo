@@ -113,21 +113,82 @@ async function loadWakatime() {
   }
 }
 
+// Animated GIFs need real <img> elements: canvas drawImage may freeze their first frame.
+// Their positions, dimensions, opacity and in-plane rotation still come from the
+// same items as every other seal. There is no separate 3D renderer or placement.
+function createFloatingImages(canvas, reducedMotion) {
+  const nodes = new Map();
+  const stills = JSON.parse(canvas.dataset.stillImages || "{}");
+  const hide = (item) => nodes.get(item)?.forEach((img) => { img.hidden = true; });
+  return {
+    hide,
+    clear() {
+      nodes.forEach((images) => images.forEach((img) => img.remove()));
+      nodes.clear();
+    },
+    draw(item, size, x, y, trails = []) {
+      const path = new URL(item.img.src, location.href).pathname;
+      if (!path.endsWith(".gif") || (reducedMotion.matches && !stills[path])) {
+        hide(item);
+        return false;
+      }
+      const source = reducedMotion.matches ? stills[path] : item.img.src;
+      const effects = [...trails, {}];
+      if (!nodes.has(item)) {
+        nodes.set(item, effects.map(() => {
+          const img = document.createElement("img");
+          img.className = "floating-seal-image";
+          img.alt = "";
+          img.draggable = false;
+          img.setAttribute("aria-hidden", "true");
+          img.dataset.animatedSeal = path;
+          Object.assign(img.style, { position: "absolute", left: "0", top: "0", pointerEvents: "none", objectFit: "contain", willChange: "transform" });
+          canvas.parentElement.appendChild(img);
+          return img;
+        }));
+      }
+      const ratio = item.img.naturalWidth / item.img.naturalHeight || 1;
+      nodes.get(item).forEach((img, index) => {
+        const effect = effects[index];
+        if (img.dataset.source !== source) {
+          img.src = source;
+          img.dataset.source = source;
+        }
+        img.hidden = false;
+        const extent = size * (effect.scale || 1);
+        img.style.width = `${ratio >= 1 ? extent : extent * ratio}px`;
+        img.style.height = `${ratio >= 1 ? extent / ratio : extent}px`;
+        img.style.opacity = item.opacity * (effect.alpha ?? 1);
+        img.style.transform = `translate3d(${x + (effect.xOffset || 0)}px, ${y + (effect.yOffset || 0)}px, 0) translate(-50%, -50%) rotate(${item.rotation}rad)`;
+      });
+      return true;
+    },
+  };
+}
+
+function ensureAnimatedSeal(items, images, width, height) {
+  const animated = images.find((img) => new URL(img.src, location.href).pathname.endsWith(".gif"));
+  const visible = items.find((item) => {
+    const size = item.cellSize || item.size;
+    return item.x >= size && item.x <= width - size && item.y >= size && item.y <= height - size;
+  });
+  if (animated && visible) visible.img = animated;
+}
+
 function initFalling() {
   const canvas = document.getElementById("falling-canvas");
   if (!canvas) return;
 
   const images = (canvas.dataset.images || "").split(",").filter(Boolean);
   const ctx = canvas.getContext("2d");
-  let width = 0;
-  let height = 0;
-
-  const resize = () => {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-  };
-  resize();
-  addEventListener("resize", resize);
+  if (!ctx) return;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let width = canvas.width = canvas.parentElement.clientWidth;
+  let height = canvas.height = canvas.parentElement.clientHeight;
+  let frameId = 0;
+  let lastFrame = 0;
+  let inView = true;
+  const floatingImages = createFloatingImages(canvas, reducedMotion);
 
   const loaded = images.slice(0, 80).map((src) => {
     const img = new Image();
@@ -145,25 +206,26 @@ function initFalling() {
     vr: (Math.random() - 0.5) * 0.018,
     opacity: 0.45 + Math.random() * 0.35,
   }));
+  ensureAnimatedSeal(items, loaded, width, height);
 
-  const drawSeal = (item, alphaScale = 1, options = {}) => {
+  const drawSeal = (item, source, alphaScale = 1, options = {}) => {
     ctx.save();
     ctx.globalAlpha = item.opacity * alphaScale;
     ctx.translate(item.x + (options.xOffset || 0), item.y + (options.yOffset || 0));
     ctx.rotate(item.rotation);
-    const ratio = item.img.naturalWidth && item.img.naturalHeight
-      ? item.img.naturalWidth / item.img.naturalHeight
+    const ratio = source.naturalWidth && source.naturalHeight
+      ? source.naturalWidth / source.naturalHeight
       : 1;
     const scaledSize = item.size * (options.scale || 1);
     const drawWidth = ratio >= 1 ? scaledSize : scaledSize * ratio;
     const drawHeight = ratio >= 1 ? scaledSize / ratio : scaledSize;
-    ctx.drawImage(item.img, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
+    ctx.drawImage(source, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
     ctx.restore();
   };
 
-  let lastFrame = 0;
-  const frame = (now = 0) => {
-    const delta = lastFrame ? Math.min(2, (now - lastFrame) / (1000 / 60)) : 1;
+  const frame = (now) => {
+    frameId = 0;
+    const delta = reducedMotion.matches ? 0 : Math.min(2, (now - lastFrame) / (1000 / 60));
     lastFrame = now;
     ctx.clearRect(0, 0, width, height);
     for (const item of items) {
@@ -176,18 +238,63 @@ function initFalling() {
         item.img = loaded[Math.floor(Math.random() * loaded.length)];
       }
 
+      if (item.x < -160 || item.x > width + 160) {
+        floatingImages.hide(item);
+        continue;
+      }
+      if (!item.img.complete || !item.img.naturalWidth) continue;
+      const source = item.img;
       const sway = Math.sin(item.y / 70);
-      [
+      const trails = [
         { yOffset: -item.size * 0.24, xOffset: -sway * 1.6, scale: 0.93, alpha: 0.13 },
         { yOffset: -item.size * 0.43, xOffset: -sway * 3.2, scale: 0.85, alpha: 0.065 },
         { yOffset: -item.size * 0.58, xOffset: -sway * 4.8, scale: 0.78, alpha: 0.03 },
-      ].forEach((trail) => drawSeal(item, trail.alpha, trail));
-      drawSeal(item);
+      ];
+      if (floatingImages.draw(item, item.size, item.x, item.y, trails)) continue;
+      trails.forEach((trail) => drawSeal(item, source, trail.alpha, trail));
+      drawSeal(item, source);
     }
-    requestAnimationFrame(frame);
+    if (!reducedMotion.matches) requestFrame();
   };
 
-  if (items.length) frame();
+  function requestFrame() {
+    if (frameId || !inView || document.hidden || !items.length) return;
+    if (!lastFrame) lastFrame = performance.now();
+    frameId = requestAnimationFrame(frame);
+  }
+
+  const stop = () => {
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    lastFrame = 0;
+  };
+  new ResizeObserver(() => {
+    const nextWidth = canvas.parentElement.clientWidth;
+    const nextHeight = canvas.parentElement.clientHeight;
+    items.forEach((item) => {
+      item.x *= nextWidth / width;
+      item.y *= nextHeight / height;
+    });
+    width = canvas.width = nextWidth;
+    height = canvas.height = nextHeight;
+    requestFrame();
+  }).observe(canvas.parentElement);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (inView) requestFrame();
+    else stop();
+  }).observe(canvas);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+    else requestFrame();
+  });
+  reducedMotion.addEventListener("change", () => {
+    stop();
+    requestFrame();
+  });
+  loaded.forEach((img) => img.addEventListener("load", requestFrame));
+
+  requestFrame();
 }
 
 function initFooterGrid() {
@@ -199,6 +306,11 @@ function initFooterGrid() {
 
   const container = canvas.parentElement;
   const ctx = canvas.getContext("2d", { willReadFrequently: false });
+  if (!ctx) return;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const floatingImages = createFloatingImages(canvas, reducedMotion);
+  let inView = false;
+  let frameId = 0;
   const loaded = images.map((src) => {
     const img = new Image();
     img.src = src;
@@ -211,6 +323,7 @@ function initFooterGrid() {
   let lastFrame = 0;
 
   const makeItems = () => {
+    floatingImages.clear();
     const cellSize = window.innerWidth < 768 ? 60 : 80;
     const density = width < 480 ? 1.5 : width < 768 ? 2 : width < 1024 ? 3 : 5;
     const total = Math.max(8, Math.ceil(((width + height) / cellSize) * density));
@@ -228,6 +341,7 @@ function initFooterGrid() {
         slideSpeed: 0.8 + Math.random() * 0.4,
       };
     });
+    ensureAnimatedSeal(items, loaded, width, height);
   };
 
   const resize = () => {
@@ -240,12 +354,16 @@ function initFooterGrid() {
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     makeItems();
+    requestFrame();
   };
 
   const drawImage = (item) => {
+    if (!item.img.complete || !item.img.naturalWidth) return;
+    const source = item.img;
     const maxSize = item.cellSize * 0.8;
-    const ratio = item.img.naturalWidth && item.img.naturalHeight
-      ? item.img.naturalWidth / item.img.naturalHeight
+    if (floatingImages.draw(item, maxSize, item.x + item.cellSize / 2, item.y + item.cellSize / 2)) return;
+    const ratio = source.naturalWidth && source.naturalHeight
+      ? source.naturalWidth / source.naturalHeight
       : 1;
     const drawWidth = ratio >= 1 ? maxSize : maxSize * ratio;
     const drawHeight = ratio >= 1 ? maxSize / ratio : maxSize;
@@ -254,14 +372,13 @@ function initFooterGrid() {
     ctx.translate(item.x + item.cellSize / 2, item.y + item.cellSize / 2);
     ctx.rotate(item.rotation);
     ctx.globalAlpha = item.opacity;
-    if (item.img.complete && item.img.naturalWidth) {
-      ctx.drawImage(item.img, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
-    }
+    ctx.drawImage(source, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
     ctx.restore();
   };
 
-  const frame = (now = 0) => {
-    const delta = lastFrame ? Math.min(2, (now - lastFrame) / (1000 / 60)) : 1;
+  const frame = (now) => {
+    frameId = 0;
+    const delta = reducedMotion.matches ? 0 : Math.min(2, (now - lastFrame) / (1000 / 60));
     lastFrame = now;
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, width, height);
@@ -282,15 +399,43 @@ function initFooterGrid() {
         item.y <= height + item.cellSize * 2
       ) {
         drawImage(item);
+      } else {
+        floatingImages.hide(item);
       }
     }
 
-    requestAnimationFrame(frame);
+    if (!reducedMotion.matches) requestFrame();
   };
 
+  function requestFrame() {
+    if (frameId || !inView || document.hidden) return;
+    if (!lastFrame) lastFrame = performance.now();
+    frameId = requestAnimationFrame(frame);
+  }
+  const stop = () => {
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    lastFrame = 0;
+  };
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (!inView) {
+      stop();
+      return;
+    }
+    requestFrame();
+  }).observe(canvas);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+    else requestFrame();
+  });
+  reducedMotion.addEventListener("change", () => {
+    stop();
+    requestFrame();
+  });
+  loaded.forEach((img) => img.addEventListener("load", requestFrame));
+  new ResizeObserver(resize).observe(container);
   resize();
-  addEventListener("resize", resize);
-  requestAnimationFrame(frame);
 }
 
 function initFooterOverscroll() {

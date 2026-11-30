@@ -7,12 +7,19 @@
 
   <div class="museum-seal-grid" aria-label="Seal collection">
     {{ range $index, $seal := sort site.Data.seals "addedAt" "asc" }}
-      <article class="museum-seal-card" data-added="{{ $seal.addedAt }}">
+      <article class="museum-seal-card{{ with $seal.model }} museum-seal-card-3d{{ end }}" data-added="{{ $seal.addedAt }}">
         <div class="museum-seal-visual">
           <span class="museum-seal-number" aria-hidden="true">{{ printf "%02d" (add $index 1) }}</span>
-          <div class="museum-seal-image-wrap" style="--seal-offset:{{ default 0 $seal.sealMarginTop }}px">
-            <img src="{{ $seal.image }}" alt="{{ $seal.name }}" loading="lazy">
-          </div>
+          {{ with $seal.model }}
+            <div class="museum-seal-model-wrap" data-seal-model="{{ . }}" role="group" aria-label="3D model of {{ $seal.name }} by {{ $seal.author }}">
+              <canvas class="museum-seal-model" tabindex="0" role="img" aria-label="Drag to rotate. Shift-drag or right-drag to move. Arrow keys move, Shift and arrow keys rotate. Double-click or Home to reset. Zoom disabled." title="Drag to rotate · Shift/right-drag to move · Double-click to reset"></canvas>
+              <span class="museum-seal-model-status">loading 3d seal…</span>
+            </div>
+          {{ else }}
+            <div class="museum-seal-image-wrap" style="--seal-offset:{{ default 0 $seal.sealMarginTop }}px">
+              <img src="{{ $seal.image }}" alt="{{ $seal.name }}" loading="lazy">
+            </div>
+          {{ end }}
         </div>
         <div class="museum-seal-label">
           <strong>{{ $seal.name }}</strong>
@@ -33,4 +40,6 @@
     {{ range where site.Data.webbuttons "category" "personal" }}{{ if not .hidden }}{{ $buttonImage := .imageRemote }}{{ with .image }}{{ $buttonImage = . }}{{ end }}{{ $buttonCode := printf `<a href="%s" target="_blank"><img src="%s" width="88" height="31"></a>` .url $buttonImage }}<div class="panel narrow"><h2>my web button</h2><div class="codeblock codeblock-wrap webbutton-codeblock">{{ transform.Highlight $buttonCode "html" "lineNos=false,noClasses=true,style=dracula" }}</div><a href="{{ .url }}"><img class="pixelated" src="{{ $buttonImage }}" alt="{{ .name }}"></a></div>{{ end }}{{ end }}
   </section>
 </section>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js"}}</script>
+<script type="module" src="/js/museum-3d.js"></script>
 {{ end }}

@@ -1,0 +1,90 @@
+/* Classic Spotlight: site-standard header, quiet section rules and inline highlights. */
+.whoami-page {
+  width: min(1120px, calc(100% - 4rem));
+  margin: 0 auto;
+  padding-bottom: 6rem;
+  line-height: 1.65;
+}
+
+.whoami-intro { padding-inline: 0; }
+.whoami-page a { color: var(--color-primary); transition: none; }
+.whoami-page a:hover { color: #fff; text-decoration: underline; }
+.whoami-page a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
+.whoami-section p,
+.whoami-section dl,
+.whoami-section ul { margin: 0; }
+
+.whoami-sections { display: grid; gap: 2rem; }
+.whoami-section {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 3rem;
+  min-width: 0;
+  padding: 1.75rem 0 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.whoami-section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  margin: 0;
+  color: #c4b5fd;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.whoami-heading-icon { position: relative; top: .12rem; width: 1.1rem; height: 1.1rem; }
+.whoami-section-body { min-width: 0; color: #d1d5db; }
+.whoami-copy { display: grid; gap: 1rem; }
+.whoami-summary { padding: 0; list-style: none; }
+.whoami-copy strong { color: #f3f4f6; font-weight: 600; }
+.whoami-bounty .whoami-section-body { gap: 1.5rem; }
+.whoami-awards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.whoami-awards dt,
+.whoami-rank-list dt { color: var(--color-text-offset); font-size: .85rem; }
+.whoami-awards dd,
+.whoami-rank-list dd { margin: .3rem 0 0; color: #e5e7eb; font-size: 1.1rem; font-weight: 600; }
+
+.whoami-ctf-categories { display: block; margin-top: .25rem; color: var(--color-text-offset); font-size: .85rem; }
+
+.whoami-page .whoami-certification { display: inline-block; color: #e5e7eb; }
+.certification-details { display: grid; gap: .2rem; }
+.certification-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; }
+.certification-title strong { font-size: 1rem; font-weight: 600; }
+.certification-year { color: var(--color-text-offset); font-size: .8rem; }
+.certification-name { color: var(--color-text-offset); font-size: .8rem; line-height: 1.5; }
+.whoami-page .whoami-certification:hover { color: #fff; text-decoration: none; }
+.whoami-certification:hover .certification-title strong { text-decoration: underline; }
+
+.whoami-rank-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+/* Brand accents belong to platform names, not their neutral peak values. */
+.whoami-rank-list .rank-secdim { color: #55c1e2; }
+.whoami-rank-list .rank-tryhackme { color: #ff253a; }
+.whoami-rank-list .rank-hackthebox { color: #9fef00; }
+
+.whoami-languages .language-row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-bottom: .45rem;
+  border-bottom: 1px solid rgba(255, 255, 255, .045);
+}
+.whoami-languages .language-row span:nth-child(2) { overflow-wrap: anywhere; }
+.whoami-wakatime-link { display: inline-block; margin-top: 1rem; font-size: .8rem; }
+
+@media (max-width: 1000px) {
+  .whoami-page { width: calc(100% - 3rem); }
+  .whoami-section { grid-template-columns: 11rem minmax(0, 1fr); gap: 2rem; }
+}
+
+@media (max-width: 760px) {
+  .whoami-page { width: calc(100% - 2rem); padding-bottom: 4rem; }
+  .whoami-section { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: 1.25rem; }
+  .whoami-section h2 { font-size: 1.15rem; }
+  .whoami-rank-list,
+  .whoami-awards { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .whoami-rank-list > div,
+  .whoami-awards > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
+  .whoami-awards dd,
+  .whoami-rank-list dd { margin: 0; }
+}

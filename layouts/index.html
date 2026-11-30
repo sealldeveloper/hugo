@@ -1,6 +1,8 @@
 {{ define "main" }}
 <section class="splash">
-  <canvas id="falling-canvas" data-images="{{ range $i, $seal := site.Data.seals }}{{ if $i }},{{ end }}{{ $seal.image }}{{ end }}"></canvas>
+  {{ $images := slice }}{{ $stills := dict }}
+  {{ range site.Data.seals }}{{ with .image }}{{ $images = $images | append . }}{{ end }}{{ if and .image .stillImage }}{{ $stills = merge $stills (dict .image .stillImage) }}{{ end }}{{ end }}
+  <canvas id="falling-canvas" data-images="{{ delimit $images "," }}" data-still-images="{{ $stills | jsonify }}" aria-hidden="true"></canvas>
   <div class="splash-content">
     <img src="/assets/logo.png" alt="sealldev" class="splash-logo">
     <h1 class="gradient-text">sealldev</h1>

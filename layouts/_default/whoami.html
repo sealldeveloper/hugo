@@ -1,38 +1,66 @@
 {{ define "main" }}
-<section class="content-section" id="whoami">
-  <h1 class="gradient-text">whoami</h1>
-  <div class="pill">{{ partial "icon.html" (dict "name" "shield" "class" "svg-icon small") }}<span>Security Consultant @ <strong>TantoSec</strong></span></div>
-  <p class="lead">Uni student, <span class="text-primary">CTF Player</span>, and <span class="text-primary">pentester</span>. Currently finishing my degree and trying not to constantly skill issue.</p>
-  <div class="info-grid whoami-grid">
-    <article class="panel whoami-panel">
-      <h2>{{ partial "icon.html" (dict "name" "briefcase" "class" "svg-icon small") }}<span>What I do</span></h2>
-      <ul class="icon-list">
-        <li><span class="list-dot yellow"></span><span>CTFs with <span class="text-primary">Friendly Maltese Citizens</span>, <span class="text-primary">Emu Exploit</span>, <span class="text-primary">IrisSec</span></span></li>
-        <li><span class="list-dot blue"></span><span>Organise <span class="text-primary">MQCybersec</span> team</span></li>
-        <li><span class="list-dot red"></span><span>Occasional <span class="text-primary">Bug Bounty</span> and <span class="text-primary">Security Research</span></span></li>
+<div class="whoami-page" id="whoami">
+  <header class="content-section whoami-intro">
+    <h1 class="gradient-text">whoami</h1>
+    <div class="pill">{{ partial "icon.html" (dict "name" "shield" "class" "svg-icon small") }}<span>Security Consultant @ <strong>TantoSec</strong></span></div>
+    <p class="lead">Cybersecurity student at <span class="text-primary">Macquarie</span>, <span class="text-primary">CTF player</span>, and pentester. Trying not to constantly skill issue.</p>
+  </header>
+
+  <div class="whoami-sections">
+    <section class="whoami-section whoami-work" aria-labelledby="work-heading">
+      <h2 id="work-heading">{{ partial "icon.html" (dict "name" "briefcase" "class" "svg-icon whoami-heading-icon") }}<span>What I do</span></h2>
+      <ul class="whoami-section-body whoami-copy whoami-summary">
+        <li><span class="text-primary">Pentesting</span>, code review, and security research.</li>
+        <li>CTFs with <span class="text-primary">Emu Exploit</span>, Friendly Maltese Citizens, and IrisSec.<span class="whoami-ctf-categories">web / osint / forens / misc</span></li>
+        <li>Former <span class="text-primary">MQCyberSec president</span>. Occasional CTF challenge author.</li>
       </ul>
-    </article>
-    <article class="panel whoami-panel">
-      <h2>{{ partial "icon.html" (dict "name" "tag" "class" "svg-icon small") }}<span>CTF Categories</span></h2>
-      <div class="category-list">
-        <div><span class="list-dot green"></span>Forensics</div>
-        <div><span class="list-dot red"></span>OSINT</div>
-        <div><span class="list-dot yellow"></span>Web</div>
+    </section>
+
+    <section class="whoami-section whoami-bounty" aria-labelledby="bounty-heading">
+      <h2 id="bounty-heading">{{ partial "icon.html" (dict "name" "bug" "class" "svg-icon whoami-heading-icon") }}<span>Bug Bounty</span></h2>
+      <div class="whoami-section-body whoami-copy">
+        <p><strong>{{ site.Data.bug_bounty.validated_findings }}+ validated vulnerabilities</strong> across <a href="https://hackerone.com/sealldev">HackerOne</a>, <a href="https://bugcrowd.com/h/sealldeveloper">Bugcrowd</a>, and <a href="https://bugbounty.zohocorp.com/bb/#/leaderboard">Zoho</a>.</p>
+        <dl class="whoami-awards">
+          {{ range site.Data.bug_bounty.highlights }}
+            <div>
+              <dt><a href="{{ .url }}">{{ .platform }}</a></dt>
+              <dd>{{ .summary }}</dd>
+            </div>
+          {{ end }}
+        </dl>
       </div>
-    </article>
-    <article class="panel whoami-panel">
-      <h2>{{ partial "icon.html" (dict "name" "book" "class" "svg-icon small") }}<span>Top Languages</span></h2>
-      <div id="wakatime-languages" class="language-list"><span class="loading-line">Loading stats...</span></div>
-      <a class="subtle-link" href="https://wakatime.com/@sealldeveloper">{{ partial "icon.html" (dict "name" "external" "class" "svg-icon tiny") }}via Wakatime</a>
-    </article>
-    <article class="panel whoami-panel">
-      <h2>{{ partial "icon.html" (dict "name" "shield" "class" "svg-icon small") }}<span>Rankings</span></h2>
-      <div class="ranking-list">
-        <div><span>SecDim</span><strong class="purple">Peak: 3rd</strong></div>
-        <div><span>TryHackMe</span><strong class="red">Peak: Top 1k</strong></div>
-        <div><span>HackTheBox</span><strong class="green">Peak: 5th Aus.</strong></div>
+    </section>
+
+    <section class="whoami-section whoami-certifications" aria-labelledby="certifications-heading">
+      <h2 id="certifications-heading">{{ partial "icon.html" (dict "name" "shield" "class" "svg-icon whoami-heading-icon") }}<span>Certifications</span></h2>
+      <div class="whoami-section-body">
+        <a class="whoami-certification" href="https://www.linkedin.com/posts/noah-cooper-5442ab309_im-happy-to-share-that-ive-obtained-a-new-activity-7419949486627762176-T0Ug" aria-label="CPSA 2026 — CREST Practitioner Security Analyst; view LinkedIn post">
+          <span class="certification-details">
+            <span class="certification-title"><strong>CPSA</strong><span class="certification-year">2026</span></span>
+            <span class="certification-name">CREST Practitioner Security Analyst</span>
+          </span>
+        </a>
       </div>
-    </article>
+    </section>
+
+    <section class="whoami-section whoami-rankings" aria-labelledby="rankings-heading">
+      <h2 id="rankings-heading">{{ partial "icon.html" (dict "name" "trophy" "class" "svg-icon whoami-heading-icon") }}<span>Rankings</span></h2>
+      <div class="whoami-section-body">
+        <dl class="whoami-rank-list">
+          <div><dt class="rank-secdim">SecDim</dt><dd>Peak: 3rd</dd></div>
+          <div><dt class="rank-tryhackme">TryHackMe</dt><dd>Peak: Top 1k</dd></div>
+          <div><dt class="rank-hackthebox">HackTheBox</dt><dd>Peak: 5th Aus.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="whoami-section whoami-languages" aria-labelledby="languages-heading">
+      <h2 id="languages-heading">{{ partial "icon.html" (dict "name" "code" "class" "svg-icon whoami-heading-icon") }}<span>Languages</span></h2>
+      <div class="whoami-section-body">
+        <div id="wakatime-languages" class="language-list"><span class="loading-line">Loading stats...</span></div>
+        <a class="whoami-wakatime-link" href="https://wakatime.com/@sealldeveloper">Wakatime</a>
+      </div>
+    </section>
   </div>
-</section>
+</div>
 {{ end }}

@@ -1,5 +1,6 @@
 ---
 title: "whoami"
-description: "sealldev is an aussie cybersec nerd who is trying to make a decent website probably maybe hopefully :3"
+description: "Aussie cybersec nerd, security consultant, and CTF player. Trying to finish a degree and avoid constant skill issues."
 layout: "whoami"
+stylesheet: "/css/whoami.css"
 ---

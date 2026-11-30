@@ -96,6 +96,53 @@
   font-style: italic;
 }
 
+.museum-seal-card-3d .museum-seal-visual {
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0;
+}
+
+.museum-seal-card-3d .museum-seal-number {
+  z-index: 3;
+}
+
+.museum-seal-model-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.museum-seal-model {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.museum-seal-model.is-dragging {
+  cursor: grabbing;
+}
+
+.museum-seal-model:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -3px;
+}
+
+.museum-seal-model-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  color: var(--color-text-offset);
+  font-size: .72rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.museum-seal-model-status[hidden] {
+  display: none;
+}
+
 .museum-directory-information {
   max-width: 900px;
   margin: 7rem auto 0;

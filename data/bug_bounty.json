@@ -1,0 +1,18 @@
+{
+  "updated": "2026-11-30",
+  "validated_findings": 175,
+  "highlights": [
+    {
+      "platform": "Zoho",
+      "color": "purple",
+      "summary": "3rd globally",
+      "url": "https://bugbounty.zohocorp.com/bb/#/leaderboard"
+    },
+    {
+      "platform": "CrowdStrike",
+      "color": "red",
+      "summary": "2nd · peak 1st",
+      "url": "https://hackerone.com/crowdstrike/thanks"
+    }
+  ]
+}
